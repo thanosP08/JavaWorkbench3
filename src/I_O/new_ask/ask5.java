@@ -5,57 +5,52 @@ import java.nio.file.*;
 import java.util.*;
 
 public class ask5 {
-
     public static List<Path> splitFile(
             Path source, String paths_skeleton, int maxBytes)
             throws IOException {
 
-        long size = Files.size(source);
-        int cnt=0,arr_index=0;
-        ArrayList<Path> parts = new ArrayList<>();
-        ArrayList<Integer> data = new ArrayList<>();
+        if (maxBytes <= 0) {
+            throw new IllegalArgumentException("Invalid maxBytes");
+        }
 
-        try(BufferedInputStream in = new BufferedInputStream(new FileInputStream(source.toFile()))) {
-            int val;
-            while((val = in.read()) != -1) {
-                data.add(val);
-            }
-        }
-        while (maxBytes <= size) {
-            size -= maxBytes;
-            cnt++;
-            Path part = Path.of(paths_skeleton+cnt+".bin");
-            try(BufferedOutputStream out = new BufferedOutputStream(new FileOutputStream(part.toFile()))) {
-                for (int i = 1; i <= maxBytes; i++) {
-                    out.write(data.get(arr_index ++));
+        ArrayList<Path> parts = new ArrayList<>();
+        int partNumber = 1;
+
+        try (BufferedInputStream in = new BufferedInputStream(
+                new FileInputStream(source.toFile()))) {
+
+            int current = in.read();
+
+            while (current != -1) {
+
+                Path part = Path.of(paths_skeleton + partNumber + ".bin");
+
+                try (BufferedOutputStream out = new BufferedOutputStream(
+                        new FileOutputStream(part.toFile()))) {
+
+                    int bytesWritten = 0;
+
+                    while (current != -1 && bytesWritten < maxBytes) {
+                        out.write(current);
+                        bytesWritten++;
+                        current = in.read();
+                    }
                 }
-            }catch (IOException e) {
-                System.out.println("Error: " + e.getMessage());
-                throw e;
+
+                parts.add(part);
+                partNumber++;
             }
-            parts.add(part);
         }
-        if (size >0) {
-            cnt++;
-            Path part = Path.of(paths_skeleton+cnt+".bin");
-            try(BufferedOutputStream out = new BufferedOutputStream(new FileOutputStream(part.toFile()))) {
-                for (int i = 1; i <= size; i++) {
-                    out.write(data.get(arr_index ++));
-                }
-            }catch (IOException e) {
-                System.out.println("Error: " + e.getMessage());
-                throw e;
-            }
-            parts.add(part);
-        }
+
         return parts;
     }
 
     public static void main(String[] args) throws IOException {
         String paths_skeleton = "src/I_O/file2/new_ask/part_";
         Path source = Path.of("src/I_O/file2/ask5.bin");
+        Path directory = Path.of("src/I_O/file2/new_ask");
         ask2.createFile(source);
-        ask2.createDirectory(Path.of(paths_skeleton));
+        ask2.createDirectory(directory);
 
         try (BufferedOutputStream out = new BufferedOutputStream(
                 new FileOutputStream(source.toFile()))) {
