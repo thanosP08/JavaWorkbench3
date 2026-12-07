@@ -22,6 +22,21 @@ public class ask2 {
         return true;
     }
 
+    public static boolean createDirectory(Path path) throws IOException {
+        if (Files.isRegularFile(path)) {
+            throw new IOException("Path is already a RegularFile");
+        }
+        if (Files.isDirectory(path)) {
+            return false;
+        }
+        if (path.getParent() != null) {
+            Files.createDirectories(path.getParent());
+        }
+        Files.createDirectory(path);
+        return true;
+
+    }
+
     public static List<Path> findFiles(Path folder, int maxDepth) throws IOException {
         if (maxDepth < 0) {
             throw new IllegalArgumentException("Negative depth");
