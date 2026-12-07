@@ -1,11 +1,10 @@
 package I_O.new_ask;
 
 import java.io.*;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.StandardOpenOption;
+import java.nio.file.*;
 
 public class ask3 {
+
     public static void appendByte(Path path, int value, int times)
             throws IOException {
 
@@ -20,38 +19,51 @@ public class ask3 {
                 out.write(value);
             }
         }
-
     }
-    public static boolean areEqual(Path path1, Path path2) throws IOException {
-        if (Files.notExists(path1) || Files.notExists(path2)) {
-            return false;
-        }
-        try (InputStream in1 = Files.newInputStream(path1);
-            InputStream in2 = Files.newInputStream(path2);) {
-            if (in1.read() != in2.read()) {
-                return false;
+
+    public static boolean areEqual(Path path1, Path path2)
+            throws IOException {
+
+        try (BufferedInputStream in1 = new BufferedInputStream(
+                Files.newInputStream(path1));
+             BufferedInputStream in2 = new BufferedInputStream(
+                     Files.newInputStream(path2))) {
+
+            int val1, val2;
+
+            while (true) {
+                val1 = in1.read();
+                val2 = in2.read();
+
+                if (val1 != val2) {
+                    return false;
+                }
+
+                if (val1 == -1) {
+                    return true;
+                }
             }
         }
-        return true;
     }
-    public static void main(String[] args) {
+
+    public static void main(String[] args) throws IOException {
+
         Path path1 = Path.of("src/I_O/file2/a.bin");
         Path path2 = Path.of("src/I_O/file2/b.bin");
-        try(OutputStream os1 = Files.newOutputStream(path1);
-            OutputStream os2 = Files.newOutputStream(path2)) {
-            os1.write(1);
-            os2.write(1);
-            os1.write(2);
-            os2.write(3);
-        } catch (IOException e) {
-            System.out.println("Error: " + e.getMessage());
-        }
-        try {
-            System.out.println(areEqual(path1,path2));
-        }catch (IOException e) {
-            System.out.println("Error: " + e.getMessage());
+
+        ask2.createFile(path1);
+        ask2.createFile(path2);
+
+        try (OutputStream out1 = Files.newOutputStream(path1);
+             OutputStream out2 = Files.newOutputStream(path2)) {
+
+            out1.write(1);
+            out1.write(2);
+
+            out2.write(1);
+            out2.write(3);
         }
 
-
+        System.out.println(areEqual(path1, path2)); // false
     }
 }
