@@ -1,7 +1,6 @@
 package I_O.new_ask;
 
-import java.io.File;
-import java.io.IOException;
+import java.io.*;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -35,6 +34,31 @@ public class ask2 {
         Files.createDirectory(path);
         return true;
 
+    }
+
+    public static long copyFile(Path source, Path destination) throws IOException {
+
+        if (!Files.isRegularFile(source)) {
+            throw new IOException("Invalid source file");
+        }
+        if (destination.getParent() != null) {
+            Files.createDirectories(destination.getParent());
+        }
+        if (Files.exists(destination) && Files.isSameFile(source, destination)) {
+            throw new IOException("Source and destination are the same file");
+        }
+        long bytes = 0;
+        try (InputStream in = new FileInputStream(source.toFile());
+             OutputStream out = new FileOutputStream(destination.toFile())) {
+
+            int current;
+
+            while ((current = in.read()) != -1) {
+                out.write(current);
+                bytes++;
+            }
+        }
+        return bytes;
     }
 
     public static List<Path> findFiles(Path folder, int maxDepth) throws IOException {
