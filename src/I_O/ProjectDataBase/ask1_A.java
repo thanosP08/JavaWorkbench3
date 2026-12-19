@@ -20,6 +20,9 @@ public class ask1_A {
     private static void writeSchema(RandomAccessFile raf,
                                    String tableName,
                                    List<Column> columns) throws IOException {
+        if (columns == null || columns.isEmpty()) {
+            throw new IllegalArgumentException("Table must contain at least one column");
+        }
         raf.writeUTF(tableName);
         raf.writeInt(columns.size());
         for (Column column : columns) {
@@ -36,23 +39,21 @@ public class ask1_A {
         }
         initializeHeader(raf);
         // Ανάγνωση header
-        raf.seek(0);
-        int tableCount = raf.readInt();
-        long nextOffset = raf.readLong();
+        Header header = readHeader(raf);
 
         // Εγγραφή νέου schema
-        raf.seek(nextOffset);
+        raf.seek(header.nextOffset);
         writeSchema(raf, tableName, columns);
 
         long newOffset = raf.getFilePointer();
 
         // Ενημέρωση header
         raf.seek(0);
-        raf.writeInt(tableCount + 1);
+        raf.writeInt(header.tableCount + 1);
         raf.writeLong(newOffset);
 
         // Ενημέρωση index
-        schemaIndex.put(tableName, nextOffset);
+        schemaIndex.put(tableName, header.nextOffset);
     }
     public static void initializeHeader(RandomAccessFile raf) throws IOException {
         if (raf.length() == 0) {
