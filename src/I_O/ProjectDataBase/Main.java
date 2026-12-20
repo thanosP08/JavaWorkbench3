@@ -7,7 +7,7 @@ import java.util.*;
 public class Main {
     public static void main(String[] args) throws IOException {
 
-        Path path = Files.createTempFile("students_test", ".bin");
+        Path path = Path.of("src/I_O/ProjectDataBase/files/ModeA/students_test.bin");
 
         MetadataManager.TableSchema schema = new MetadataManager.TableSchema(
                 "students",
@@ -25,6 +25,8 @@ public class Main {
 
         // TEST 1: Αποθήκευση
         try (RandomAccessFile raf = new RandomAccessFile(path.toFile(), "rw")) {
+
+            raf.setLength(0);
 
             Map<Object, Long> index = new HashMap<>();
 
@@ -72,7 +74,5 @@ public class Main {
 
             System.out.println("All tests passed!");
         }
-
-        Files.deleteIfExists(path);
     }
 }
