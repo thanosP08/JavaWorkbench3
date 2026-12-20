@@ -11,16 +11,48 @@ import java.util.Map;
 
 public class MetadataManager {
 
+    /** Defines a table column and its data type. */
     record Column(String name, DataType type) {}
+
+    /** Stores the table count and the next available metadata offset. */
     record Header(int tableCount, long nextOffset) {}
+
+    /** Defines the structure of a database table. */
     record TableSchema(String tableName, List<Column> columns) {}
 
+    /** Supported database data types. */
     public enum DataType {
         INT, LONG, DOUBLE, BOOLEAN, STRING
     }
+    public static void initializeHeader(RandomAccessFile raf) throws IOException {
+        if (raf.length() == 0) {
+            raf.seek(0);
+            raf.writeInt(0);
+            raf.writeLong(12L);
+        }
+    }
+    public static Header readHeader(RandomAccessFile raf) throws IOException{
+        raf.seek(0);
+        if (raf.length() <12) {
+            throw new IOException("Not enough bytes");
+        }
+        raf.seek(0);
+        int tableCount = raf.readInt();
+        if (tableCount <0) {
+            throw new IOException("!(tableCount <0)");
+        }
+        long nextOffset = raf.readLong();
+        if (nextOffset < 12) {
+            throw new IOException("!(nextOffset < 12)");
+        }
+        if (nextOffset > raf.length()) {
+            throw new IOException("!(nextOffset > raf.length())");
+        }
+        return new Header(tableCount, nextOffset);
+    }
+
     private static void writeSchema(RandomAccessFile raf,
-                                   String tableName,
-                                   List<Column> columns) throws IOException {
+                                   String tableName, List<Column> columns) throws IOException {
         if (columns == null || columns.isEmpty()) {
             throw new IllegalArgumentException("Table must contain at least one column");
         }
@@ -56,32 +88,7 @@ public class MetadataManager {
         // Ενημέρωση index
         schemaIndex.put(tableName, header.nextOffset);
     }
-    public static void initializeHeader(RandomAccessFile raf) throws IOException {
-        if (raf.length() == 0) {
-            raf.seek(0);
-            raf.writeInt(0);
-            raf.writeLong(12L);
-        }
-    }
-    public static Header readHeader(RandomAccessFile raf) throws IOException{
-        raf.seek(0);
-        if (raf.length() <12) {
-            throw new IOException("Not enough bytes");
-        }
-        raf.seek(0);
-        int tableCount = raf.readInt();
-        if (tableCount <0) {
-            throw new IOException("!(tableCount <0)");
-        }
-        long nextOffset = raf.readLong();
-        if (nextOffset < 12) {
-            throw new IOException("!(nextOffset < 12)");
-        }
-        if (nextOffset > raf.length()) {
-            throw new IOException("!(nextOffset > raf.length())");
-        }
-        return new Header(tableCount, nextOffset);
-    }
+
 
     public static TableSchema readSchema(RandomAccessFile raf) throws IOException{
         String name = raf.readUTF();
