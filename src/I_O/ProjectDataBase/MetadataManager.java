@@ -3,20 +3,21 @@ package I_O.ProjectDataBase;
 
 import java.io.IOException;
 import java.io.RandomAccessFile;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-public class ask1_A {
-    public enum DataType {
-        INT, LONG, DOUBLE, BOOLEAN, STRING
-    }
+public class MetadataManager {
+
     record Column(String name, DataType type) {}
     record Header(int tableCount, long nextOffset) {}
     record TableSchema(String tableName, List<Column> columns) {}
+
+    public enum DataType {
+        INT, LONG, DOUBLE, BOOLEAN, STRING
+    }
     private static void writeSchema(RandomAccessFile raf,
                                    String tableName,
                                    List<Column> columns) throws IOException {
